@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>باغ کلمه‌ها</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky1:#BFE6FA;
+    --sky2:#8ECAE6;
+    --meadow:#5C9A5B;
+    --meadow-dark:#3E7A44;
+    --sun:#FFC94D;
+    --sun-dark:#FB9E3A;
+    --card:#FFF8E7;
+    --ink:#2F3B2A;
+    --coral:#FF6B5B;
+    --plum:#6C4A8E;
+    --leaf:#8FBF6B;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    font-family:'Vazirmatn',sans-serif;
+    color:var(--ink);
+    overflow:hidden;
+  }
+  body{
+    background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 55%,var(--meadow) 55%,var(--meadow-dark) 100%);
+    display:flex;align-items:center;justify-content:center;
+    height:100vh;width:100vw;position:relative;
+  }
+  /* ambient clouds & sun */
+  .sun{
+    position:absolute;top:6%;left:8%;width:90px;height:90px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#FFE49A,var(--sun) 60%,var(--sun-dark) 100%);
+    box-shadow:0 0 60px 10px rgba(255,201,77,.55);
+    animation:pulse 5s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .cloud{position:absolute;opacity:.9;filter:drop-shadow(0 4px 6px rgba(0,0,0,.05));}
+  .cloud svg{width:100%;height:100%;}
+  .cloud1{top:10%;right:10%;width:130px;animation:drift 40s linear infinite;}
+  .cloud2{top:20%;right:40%;width:90px;animation:drift 55s linear infinite reverse;}
+  @keyframes drift{0%{transform:translateX(0)}50%{transform:translateX(-40px)}100%{transform:translateX(0)}}
+
+  .app{
+    position:relative;z-index:2;
+    width:min(94vw,520px);
+    height:min(92vh,820px);
+    background:var(--card);
+    border-radius:32px;
+    box-shadow:0 20px 50px rgba(20,40,20,.35), inset 0 0 0 6px #fff;
+    display:flex;flex-direction:column;
+    overflow:hidden;
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 18px;background:var(--meadow-dark);color:#fff;
+  }
+  header h1{font-size:1.05rem;margin:0;font-weight:800;letter-spacing:.5px;}
+  .score-pill{
+    background:var(--sun);color:#4a2e00;font-weight:800;
+    padding:6px 14px;border-radius:999px;font-size:.9rem;
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.1);
+  }
+  .icon-btn{
+    background:rgba(255,255,255,.2);border:none;color:#fff;
+    width:38px;height:38px;border-radius:12px;font-size:1.15rem;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .icon-btn:active{transform:scale(.9);}
+  .icon-btn:hover{background:rgba(255,255,255,.32);}
+
+  main{
+    flex:1;display:flex;flex-direction:column;
+    padding:20px;gap:16px;overflow:auto;
+  }
+
+  /* HOME SCREEN */
+  .home{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:22px;text-align:center;}
+  .home h2{font-size:1.6rem;margin:0;color:var(--meadow-dark);font-weight:800;}
+  .home p{margin:0;color:#5a6b52;font-size:.95rem;max-width:320px;}
+  .mode-cards{display:flex;flex-direction:column;gap:14px;width:100%;}
+  .mode-card{
+    border:none;border-radius:22px;padding:18px 16px;
+    display:flex;align-items:center;gap:14px;cursor:pointer;
+    font-family:inherit;text-align:right;
+    box-shadow:0 8px 0 rgba(0,0,0,.12);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .mode-card:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.12);}
+  .mode-card.near{background:linear-gradient(135deg,#8FBF6B,#5C9A5B);color:#fff;}
+  .mode-card.plural{background:linear-gradient(135deg,#B48AD6,#6C4A8E);color:#fff;}
+  .mode-card .emoji{font-size:2.1rem;}
+  .mode-card .txt strong{display:block;font-size:1.05rem;}
+  .mode-card .txt span{font-size:.8rem;opacity:.9;}
+
+  /* GAME SCREEN */
+  .game{display:none;flex-direction:column;gap:14px;height:100%;}
+  .game.active{display:flex;}
+  .scene{
+    position:relative;height:150px;border-radius:20px;
+    background:linear-gradient(180deg,#CDEBFA 0%,#CDEBFA 60%,#DCEFC2 60%,#C3E0A0 100%);
+    overflow:hidden;box-shadow:inset 0 0 0 3px #fff;
+  }
+  .scene .ground-line{position:absolute;bottom:60%;left:0;right:0;height:2px;background:rgba(255,255,255,.5);}
+  .child{position:absolute;bottom:8px;right:24px;font-size:3.2rem;transition:all .4s ease;filter:drop-shadow(0 4px 3px rgba(0,0,0,.2));}
+  .object-el{position:absolute;bottom:8px;transition:all .5s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 4px 3px rgba(0,0,0,.2));}
+
+  .prompt-card{
+    background:#fff;border-radius:18px;padding:16px 18px;
+    box-shadow:0 6px 0 rgba(0,0,0,.06);text-align:center;
+  }
+  .prompt-card .sentence{font-size:1.25rem;font-weight:700;line-height:2;}
+  .blank{
+    display:inline-block;min-width:64px;border-bottom:3px dashed var(--coral);
+    color:var(--coral);
+  }
+  .prompt-card .subtitle{font-size:.8rem;color:#8a8a8a;margin-top:6px;}
+
+  .options{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+  .opt-btn{
+    flex:1 1 40%;min-width:120px;
+    background:#fff;border:3px solid var(--leaf);
+    border-radius:16px;padding:16px 10px;font-family:inherit;
+    font-size:1.1rem;font-weight:800;color:var(--meadow-dark);
+    cursor:pointer;box-shadow:0 6px 0 #cfe4bd;
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .opt-btn:active{transform:translateY(5px);box-shadow:0 1px 0 #cfe4bd;}
+  .opt-btn.correct{background:#DFF5DA;border-color:#4CAF50;color:#256029;}
+  .opt-btn.wrong{background:#FCE0DD;border-color:var(--coral);color:#9c2e22;}
+  .opt-btn:disabled{cursor:default;}
+
+  .feedback{
+    text-align:center;font-weight:800;font-size:1.05rem;min-height:1.4rem;
+    border-radius:14px;padding:10px;transition:all .2s ease;
+  }
+  .feedback.good{background:#DFF5DA;color:#256029;}
+  .feedback.bad{background:#FCE0DD;color:#9c2e22;}
+
+  .next-btn{
+    align-self:center;background:var(--sun);border:none;color:#4a2e00;
+    font-family:inherit;font-weight:800;font-size:1rem;
+    padding:12px 26px;border-radius:999px;cursor:pointer;
+    box-shadow:0 6px 0 var(--sun-dark);transition:transform .1s ease, box-shadow .1s ease;
+    display:none;
+  }
+  .next-btn.show{display:inline-block;}
+  .next-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--sun-dark);}
+
+  .mascot{
+    position:absolute;bottom:10px;left:14px;font-size:2.4rem;
+    animation:bob 2.4s ease-in-out infinite;
+    filter:drop-shadow(0 4px 3px rgba(0,0,0,.15));
+  }
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .mascot.happy{animation:hop .5s ease 2;}
+  @keyframes hop{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(-8deg)}100%{transform:translateY(0) rotate(0)}}
+  .mascot.sad{animation:shake .4s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  .back-row{display:flex;justify-content:flex-start;}
+  .back-btn{
+    background:none;border:none;color:var(--meadow-dark);font-family:inherit;
+    font-weight:700;font-size:.9rem;cursor:pointer;display:flex;align-items:center;gap:4px;
+  }
+  @media (max-height:700px){
+    .scene{height:120px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sun"></div>
+<div class="cloud cloud1"><svg viewBox="0 0 100 60" fill="#fff"><ellipse cx="30" cy="35" rx="28" ry="18"/><ellipse cx="55" cy="25" rx="22" ry="20"/><ellipse cx="75" cy="38" rx="20" ry="14"/></svg></div>
+<div class="cloud cloud2"><svg viewBox="0 0 100 60" fill="#fff"><ellipse cx="30" cy="35" rx="28" ry="18"/><ellipse cx="55" cy="25" rx="22" ry="20"/><ellipse cx="75" cy="38" rx="20" ry="14"/></svg></div>
+
+<div class="app">
+  <header>
+    <button class="icon-btn" id="soundBtn" title="صدا">🔊</button>
+    <h1>🌿 باغ کلمه‌ها</h1>
+    <div class="score-pill" id="scorePill">امتیاز: 0</div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <div class="home" id="homeScreen">
+      <h2>سلام دوست من! 👋</h2>
+      <p>بیا با هم بازی کلمه‌ها رو انجام بدیم. یکی از بخش‌ها رو انتخاب کن:</p>
+      <div class="mode-cards">
+        <button class="mode-card near" id="btnNear">
+          <span class="emoji">🌳</span>
+          <span class="txt"><strong>نزدیک یا دور؟</strong><span>یاد بگیر کِی بگیم «این» و کِی بگیم «آن»</span></span>
+        </button>
+        <button class="mode-card plural" id="btnPlural">
+          <span class="emoji">✨</span>
+          <span class="txt"><strong>جمع کلمه‌ها</strong><span>یاد بگیر کلمه‌ها رو با «ها» و «ان» جمع ببندیم</span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- NEAR/FAR GAME -->
+    <div class="game" id="nearGame">
+      <div class="back-row"><button class="back-btn" data-back>→ بازگشت</button></div>
+      <div class="scene" id="nearScene">
+        <div class="ground-line"></div>
+        <div class="child">🧒</div>
+        <div class="object-el" id="nearObject">🌳</div>
+      </div>
+      <div class="prompt-card">
+        <div class="sentence" id="nearSentence">___ درخت خیلی قشنگ است.</div>
+        <div class="subtitle">به جای خالی، کلمه‌ی درست را انتخاب کن</div>
+      </div>
+      <div class="options" id="nearOptions">
+        <button class="opt-btn" data-val="این">این</button>
+        <button class="opt-btn" data-val="آن">آن</button>
+      </div>
+      <div class="feedback" id="nearFeedback"></div>
+      <button class="next-btn" id="nearNext">سوال بعدی ⟵</button>
+    </div>
+
+    <!-- PLURAL GAME -->
+    <div class="game" id="pluralGame">
+      <div class="back-row"><button class="back-btn" data-back>→ بازگشت</button></div>
+      <div class="scene" id="pluralScene" style="display:flex;align-items:center;justify-content:center;">
+        <div style="font-size:3.4rem;" id="pluralEmoji">🧺</div>
+      </div>
+      <div class="prompt-card">
+        <div class="sentence">جمعِ کلمه‌ی «<span id="pluralWord">سبد</span>» چیست؟</div>
+        <div class="subtitle">گزینه‌ی درست را انتخاب کن</div>
+      </div>
+      <div class="options" id="pluralOptions"></div>
+      <div class="feedback" id="pluralFeedback"></div>
+      <button class="next-btn" id="pluralNext">سوال بعدی ⟵</button>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ---------------- AUDIO ---------------- */
+let audioCtx = null;
+let soundOn = true;
+let musicNodes = null;
+let musicTimer = null;
+
+function ensureAudio(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function tone(freq, start, dur, type='sine', gainVal=0.15){
+  if(!soundOn || !audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, start);
+  gain.gain.linearRampToValueAtTime(gainVal, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(start);
+  osc.stop(start + dur + 0.05);
+}
+
+function playClick(){
+  ensureAudio();
+  const t = audioCtx.currentTime;
+  tone(520, t, 0.08, 'square', 0.06);
+}
+
+function playCorrect(){
+  ensureAudio();
+  const t = audioCtx.currentTime;
+  [523.25, 659.25, 783.99].forEach((f,i)=> tone(f, t + i*0.11, 0.28, 'triangle', 0.13));
+}
+
+function playWrong(){
+  ensureAudio();
+  const t = audioCtx.currentTime;
+  tone(300, t, 0.22, 'sawtooth', 0.1);
+  tone(220, t + 0.15, 0.3, 'sawtooth', 0.1);
+}
+
+/* gentle looping background melody (pentatonic) */
+const melody = [392.00,440.00,523.25,587.33,659.25,587.33,523.25,440.00];
+let melodyIndex = 0;
+function scheduleMusicStep(){
+  if(!soundOn){ musicTimer = setTimeout(scheduleMusicStep, 500); return; }
+  ensureAudio();
+  const t = audioCtx.currentTime;
+  const freq = melody[melodyIndex % melody.length];
+  tone(freq, t, 0.9, 'sine', 0.045);
+  tone(freq/2, t, 1.0, 'sine', 0.02);
+  melodyIndex++;
+  musicTimer = setTimeout(scheduleMusicStep, 650);
+}
+
+function startMusic(){
+  if(musicTimer) return;
+  scheduleMusicStep();
+}
+
+document.getElementById('soundBtn').addEventListener('click', ()=>{
+  ensureAudio();
+  soundOn = !soundOn;
+  document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  playClick();
+});
+
+/* unlock + start music on first interaction */
+function firstInteract(){
+  ensureAudio();
+  startMusic();
+  window.removeEventListener('pointerdown', firstInteract);
+}
+window.addEventListener('pointerdown', firstInteract);
+
+/* ---------------- SCORE ---------------- */
+let score = 0;
+function addScore(n){
+  score += n;
+  document.getElementById('scorePill').textContent = 'امتیاز: ' + score;
+}
+
+/* ---------------- MOTIVATION MESSAGES ---------------- */
+const goodMsgs = [
+  'آفرین! درست بود 🎉',
+  'عالی بود، تو فوق‌العاده‌ای! 🌟',
+  'چه باهوش! همینطور ادامه بده 💪',
+  'قهرمان کلمه‌ها شدی! 🏆',
+  'دمت گرم، جواب درست بود ✨'
+];
+const restartMsgs = [
+  'اشکالی نداره! بیا دوباره تلاش کنیم 🔄',
+  'نزدیک بود! یک بار دیگه امتحان کن 🌱',
+  'مهم نیست، با هم دوباره شروع می‌کنیم 🔁',
+  'اشتباه بخشی از یادگیریه! دوباره تلاش کن 🍃'
+];
+function randOf(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+/* ---------------- NAVIGATION ---------------- */
+const homeScreen = document.getElementById('homeScreen');
+const nearGame = document.getElementById('nearGame');
+const pluralGame = document.getElementById('pluralGame');
+
+function showScreen(el){
+  [homeScreen, nearGame, pluralGame].forEach(s=>{
+    if(s===el){ s.style.display = (s===homeScreen?'flex':'flex'); s.classList.add('active'); }
+    else { s.style.display='none'; s.classList.remove('active'); }
+  });
+}
+homeScreen.style.display = 'flex';
+
+document.getElementById('btnNear').addEventListener('click', ()=>{ playClick(); ensureAudio(); startMusic(); showScreen(nearGame); newNearRound(); });
+document.getElementById('btnPlural').addEventListener('click', ()=>{ playClick(); ensureAudio(); startMusic(); showScreen(pluralGame); newPluralRound(); });
+document.querySelectorAll('[data-back]').forEach(b=> b.addEventListener('click', ()=>{ playClick(); showScreen(homeScreen); }));
+
+/* ---------------- NEAR / FAR GAME ---------------- */
+const nearObjects = [
+  {name:'درخت', emoji:'🌳'},
+  {name:'توپ', emoji:'⚽'},
+  {name:'خانه', emoji:'🏠'},
+  {name:'گل', emoji:'🌸'},
+  {name:'ستاره', emoji:'⭐'},
+  {name:'کتاب', emoji:'📚'},
+  {name:'ماشین', emoji:'🚗'},
+  {name:'پرنده', emoji:'🐦'},
+  {name:'قایق', emoji:'⛵'},
+  {name:'کوه', emoji:'⛰️'}
+];
+let curNear = null;
+
+function newNearRound(){
+  const obj = randOf(nearObjects);
+  const isNear = Math.random() < 0.5;
+  curNear = { obj, isNear, correct: isNear ? 'این' : 'آن' };
+
+  const el = document.getElementById('nearObject');
+  el.textContent = obj.emoji;
+  if(isNear){
+    el.style.right = '110px';
+    el.style.bottom = '6px';
+    el.style.fontSize = '3rem';
+  } else {
+    el.style.right = '260px';
+    el.style.bottom = '48px';
+    el.style.fontSize = '1.5rem';
+  }
+
+  document.getElementById('nearSentence').innerHTML =
+    `<span class="blank">___</span> ${obj.name} خیلی قشنگ است.`;
+
+  resetOptions('nearOptions');
+  document.getElementById('nearFeedback').textContent = '';
+  document.getElementById('nearFeedback').className = 'feedback';
+  document.getElementById('nearNext').classList.remove('show');
+}
+
+function resetOptions(containerId){
+  const opts = document.querySelectorAll('#'+containerId+' .opt-btn');
+  opts.forEach(b=>{ b.disabled=false; b.classList.remove('correct','wrong'); });
+}
+
+document.querySelectorAll('#nearOptions .opt-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    ensureAudio();
+    playClick();
+    const val = btn.dataset.val;
+    handleAnswer(val === curNear.correct, 'nearOptions', 'nearFeedback', 'nearNext', btn, curNear.correct);
+  });
+});
+
+document.getElementById('nearNext').addEventListener('click', ()=>{ playClick(); newNearRound(); });
+
+/* ---------------- PLURAL GAME ---------------- */
+const pluralData = [
+  {word:'سبد', emoji:'🧺', correct:'سبدها', wrong:['سبدان','سبدون']},
+  {word:'درخت', emoji:'🌳', correct:'درختان', wrong:['درخت‌ون','درختا']},
+  {word:'کتاب', emoji:'📚', correct:'کتاب‌ها', wrong:['کتابان','کتابون']},
+  {word:'گل', emoji:'🌸', correct:'گل‌ها', wrong:['گلان','گلون']},
+  {word:'پرنده', emoji:'🐦', correct:'پرندگان', wrong:['پرنده‌ون','پرندها']},
+  {word:'ستاره', emoji:'⭐', correct:'ستاره‌ها', wrong:['ستارگون','ستارهان']},
+  {word:'ماهی', emoji:'🐟', correct:'ماهی‌ها', wrong:['ماهیان‌ون','ماهیون']},
+  {word:'گربه', emoji:'🐱', correct:'گربه‌ها', wrong:['گربگان','گربون']},
+  {word:'خانه', emoji:'🏠', correct:'خانه‌ها', wrong:['خانگان','خانه‌ون']},
+  {word:'مداد', emoji:'✏️', correct:'مدادها', wrong:['مدادان','مدادون']},
+  {word:'مرد', emoji:'👨', correct:'مردان', wrong:['مردها؟','مردون']},
+  {word:'دانش‌آموز', emoji:'🎒', correct:'دانش‌آموزان', wrong:['دانش‌آموزها؟','دانش‌آموزون']}
+];
+let curPlural = null;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function newPluralRound(){
+  const item = randOf(pluralData);
+  curPlural = item;
+  document.getElementById('pluralEmoji').textContent = item.emoji;
+  document.getElementById('pluralWord').textContent = item.word;
+
+  const options = shuffle([item.correct, ...item.wrong]);
+  const container = document.getElementById('pluralOptions');
+  container.innerHTML = '';
+  options.forEach(opt=>{
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.textContent = opt;
+    b.dataset.val = opt;
+    b.addEventListener('click', ()=>{
+      ensureAudio();
+      playClick();
+      handleAnswer(opt === curPlural.correct, 'pluralOptions', 'pluralFeedback', 'pluralNext', b, curPlural.correct);
+    });
+    container.appendChild(b);
+  });
+
+  document.getElementById('pluralFeedback').textContent = '';
+  document.getElementById('pluralFeedback').className = 'feedback';
+  document.getElementById('pluralNext').classList.remove('show');
+}
+
+document.getElementById('pluralNext').addEventListener('click', ()=>{ playClick(); newPluralRound(); });
+
+/* ---------------- SHARED ANSWER HANDLER ---------------- */
+function handleAnswer(isCorrect, optionsContainerId, feedbackId, nextBtnId, clickedBtn, correctVal){
+  const opts = document.querySelectorAll('#'+optionsContainerId+' .opt-btn');
+  opts.forEach(b=> b.disabled = true);
+
+  const feedback = document.getElementById(feedbackId);
+  const nextBtn = document.getElementById(nextBtnId);
+
+  if(isCorrect){
+    clickedBtn.classList.add('correct');
+    feedback.textContent = randOf(goodMsgs);
+    feedback.className = 'feedback good';
+    addScore(10);
+    playCorrect();
+  } else {
+    clickedBtn.classList.add('wrong');
+    opts.forEach(b=>{ if(b.dataset.val === correctVal) b.classList.add('correct'); });
+    feedback.textContent = randOf(restartMsgs);
+    feedback.className = 'feedback bad';
+    playWrong();
+  }
+  nextBtn.classList.add('show');
+}
+</script>
+</body>
+</html>
